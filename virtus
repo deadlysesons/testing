@@ -23,7 +23,7 @@ local function PickFont(...)
 end
 
 local Lib = {
-        Version = "4.0.0", Name = "Aether", ConfigFolder = "Aether",
+        Version = "4.0.0", Name = "Virtus", ConfigFolder = "Virtus",
         Flags = {}, Options = {}, Toggles = {}, Registry = {}, Connections = {}, Keybinds = {}, Panels = {}, Rainbows = {},
         Unloaded = false, Visible = true, Popup = nil, Scale = 1, NotifyEnabled = true, UserScaled = false,
         ESPOptions = {}, ESPHooks = {}, PreviewTarget = nil,
@@ -36,7 +36,7 @@ local Lib = {
                 "https://raw.githubusercontent.com/Footagesus/Icons/main/Main-v2.lua",
         },
         CustomIcons = {},
-        DefaultChatUrl = "https://aether-chat.j6n7.workers.dev",
+        DefaultChatUrl = "https://virtus-chat.j6n7.workers.dev",
         PtrShift = Vector2.zero,
         StartTime = os.clock(),
 }
@@ -120,7 +120,7 @@ Lib.Util = { Merge = Merge, Round = Round, Clamp = Clamp, Lerp = Lerp, Map = Map
 local function Safe(fn, ...)
         if type(fn) ~= "function" then return end
         local ok, err = pcall(fn, ...)
-        if not ok then warn("[Aether] " .. tostring(err)) end
+        if not ok then warn("[Virtus] " .. tostring(err)) end
         return ok
 end
 
@@ -418,8 +418,8 @@ Lib.Gui, Lib.Overlay = MakeGui(900), MakeGui(960)
 
 if getgenv then
         local env = getgenv()
-        if type(env.__AetherUI) == "table" and env.__AetherUI.Unload and env.__AetherUI ~= Lib then pcall(function() env.__AetherUI:Unload() end) end
-        env.__AetherUI = Lib
+        if type(env.__VirtusUI) == "table" and env.__VirtusUI.Unload and env.__VirtusUI ~= Lib then pcall(function() env.__VirtusUI:Unload() end) end
+        env.__VirtusUI = Lib
 end
 
 local function GetViewport()
@@ -985,7 +985,7 @@ local function Chip(parent, icon, text, order)
 end
 
 function Lib:CreateWindow(cfg)
-        cfg = Merge({ Title = "Aether", Subtitle = "", Icon = "layout-grid", Size = nil, ToggleKey = Enum.KeyCode.RightShift,
+        cfg = Merge({ Title = "Virtus", Subtitle = "", Icon = "layout-grid", Size = nil, ToggleKey = Enum.KeyCode.RightShift,
                 Folder = nil, Accent = nil, SearchPlaceholder = "Search settings...", MinSize = Vector2.new(400, 280), Sidebar = "icons" }, cfg)
         self.Name = cfg.Title
         self.ConfigFolder = cfg.Folder or cfg.Title
@@ -3854,7 +3854,7 @@ function Lib:CheckServer(place, job, cb)
         end)
 end
 
--- ---- blocking (client side, saved to Aether/blocked.json)
+-- ---- blocking (client side, saved to Virtus/blocked.json)
 function Lib:SaveBlocks()
         if not FsOk() then return end
         pcall(function()
@@ -3934,7 +3934,7 @@ function Lib:CreateChat(cfg)
         cfg.Url = cfg.Url or Lib.DefaultChatUrl
         if type(cfg.Url) == "string" then cfg.Url = (cfg.Url:gsub("/+$", "")) end
         local win = self.MainWindow
-        local channels = BuildChannels(cfg.Channels or getgenv and getgenv().AetherChannels, cfg.Room)
+        local channels = BuildChannels(cfg.Channels or getgenv and getgenv().VirtusChannels, cfg.Room)
         local self = setmetatable({ Config = cfg, Alive = true, Online = 0, LastId = -1, LastSend = 0, Items = {}, ByLid = {}, ByBubble = {}, Seen = {}, Fails = 0, Request = GetRequest(),
                 Counter = 0, ReplyTo = nil, Loaded = false, Users = {}, Known = {}, Blocked = nil, LastPtr = Vector2.new(200, 200), _inState = "",
                 Channels = channels, ChIndex = 1, Room = channels[1].room, Gen = 0, Stick = true, JumpCount = 0, Notifs = {}, Pinned = {}, PinIdx = 1, SearchFilter = false, SearchHits = {}, SearchIdx = 0, Meta = setmetatable({}, { __mode = "k" }) }, Chat)
@@ -5216,7 +5216,7 @@ function Chat:EditMessage(msg)
         end)
 end
 
--- images: downloaded from the relay, cached in Aether/cache, shown with getcustomasset
+-- images: downloaded from the relay, cached in Virtus/cache, shown with getcustomasset
 function Chat:LoadImage(img, cb)
         local cached = Lib.ImgAssets[img.id]
         if cached then cb(cached) return end
@@ -7489,10 +7489,10 @@ function Lib:Unload()
         pcall(function() self.Gui:Destroy() end)
         pcall(function() self.Overlay:Destroy() end)
         pcall(function() if self.ProbeGui then self.ProbeGui:Destroy() end end)
-        if getgenv and getgenv().__AetherUI == self then getgenv().__AetherUI = nil end
+        if getgenv and getgenv().__VirtusUI == self then getgenv().__VirtusUI = nil end
 end
 
--- Aether patch: no duplicate chats, channels API, bio
+-- Virtus patch: no duplicate chats, channels API, bio
 function Chat:AddChannel(name, id)
         id = tonumber(id) or id
         if id == nil then return end
@@ -7519,7 +7519,7 @@ function Lib:CreateChat(cfg)
         cfg = cfg or {}
         local chat = self.ChatObj
         if chat and chat.Frame and chat.Frame.Parent then
-                for _, ch in ipairs(BuildChannels(cfg.Channels or (getgenv and getgenv().AetherChannels), "global")) do
+                for _, ch in ipairs(BuildChannels(cfg.Channels or (getgenv and getgenv().VirtusChannels), "global")) do
                         if ch.id then chat:AddChannel(ch.name, ch.id) end
                 end
                 return chat
@@ -7563,7 +7563,7 @@ function Chat:_Do(path, query, method, body, room)
         return Lib._OrigDo(self, path, query, method, body, room)
 end
 
--- ===================== Aether patch 4.1 =====================
+-- ===================== Virtus patch 4.1 =====================
 do
 local P = {}
 
@@ -7916,7 +7916,7 @@ end
 end
 -- ===================== end patch =====================
 
--- ===================== Aether patch: built-ins =====================
+-- ===================== Virtus patch: built-ins =====================
 do
 local P = {}
 
@@ -7965,7 +7965,7 @@ function Window:BuildBuiltins()
         local c = self.Cfg or {}
         local function Try(name, fn)
                 local ok, err = pcall(fn)
-                if not ok then warn("[Aether] " .. name .. ": " .. tostring(err)) end
+                if not ok then warn("[Virtus] " .. name .. ": " .. tostring(err)) end
         end
         if c.Settings ~= false then
                 Try("Settings", function() Lib:BuildSettingsTab(self) end)
@@ -7997,11 +7997,11 @@ end
 end
 -- ===================== end patch =====================
 
--- ===================== Aether patch: fullscreen v2 + extras =====================
+-- ===================== Virtus patch: fullscreen v2 + extras =====================
 do
 local P = {}
 
-if getgenv then pcall(function() getgenv().AetherStaffKey = nil end) end
+if getgenv then pcall(function() getgenv().VirtusStaffKey = nil end) end
 
 function P.SetIcon(img, name, fallbackText)
         local r = ResolveIcon(name)
@@ -8220,7 +8220,7 @@ end
 
 P.CreateChat = Lib.CreateChat
 function Lib:CreateChat(cfg)
-        if getgenv then pcall(function() getgenv().AetherStaffKey = nil end) end
+        if getgenv then pcall(function() getgenv().VirtusStaffKey = nil end) end
         local chat = P.CreateChat(self, cfg)
         if chat and not chat._fsBtn then pcall(function() chat:_AddFullscreen() end) end
         return chat
@@ -8524,7 +8524,7 @@ end
 end
 -- ===================== end patch =====================
 
--- ===================== Aether patch 4.3: motion + live search =====================
+-- ===================== Virtus patch 4.3: motion + live search =====================
 -- Paste this block right above the final `return Lib` (after the "fullscreen v2" patch).
 -- It must live in the same file: it hooks file-local helpers (Tween, New, Corner, ...).
 do
@@ -9016,7 +9016,7 @@ end
 end
 -- ===================== end patch 4.3 =====================
 
--- ===================== Aether patch 4.4 =====================
+-- ===================== Virtus patch 4.4 =====================
 do
 local PrevClamp = Window.Clamp
 
@@ -9558,7 +9558,7 @@ local P = {}
 
 -- ---------- 1) branding ----------
 Lib.Version = "4.5.0"
-Lib.ChannelsKey = Lib.ChannelsKey or "AetherChannels"
+Lib.ChannelsKey = Lib.ChannelsKey or "VirtusChannels"
 
 P.CreateWindow = Lib.CreateWindow
 function Lib:CreateWindow(cfg)
@@ -9572,7 +9572,7 @@ function Lib:CreateWindow(cfg)
                         local old = env[cfg.EnvKey]
                         if type(old) == "table" and old ~= self and old.Unload then pcall(function() old:Unload() end) end
                         env[cfg.EnvKey] = self
-                        if env.__AetherUI == self then env.__AetherUI = nil end
+                        if env.__VirtusUI == self then env.__VirtusUI = nil end
                 end)
         end
         return P.CreateWindow(self, cfg)
@@ -9800,7 +9800,7 @@ function Lib:_CreateColorPicker(owner, idx, info)
         end
         if popup then
                 local ok, err = pcall(Lib._ExtendPicker, Lib, picker, popup, swStroke)
-                if not ok then warn("[Aether] color picker: " .. tostring(err)) end
+                if not ok then warn("[Virtus] color picker: " .. tostring(err)) end
         end
         return picker
 end
@@ -10021,7 +10021,7 @@ end
 end
 -- ===================== end patch 4.6 =====================
 
--- ===================== Aether patch 4.7 =====================
+-- ===================== Virtus patch 4.7 =====================
 -- Paste this whole block right above the final `return Lib` (after patch 4.6).
 -- Adds:
 --   * emoji reactions (PC: hover bar + right-click menu, mobile: long-press sheet, double-tap to react)
@@ -10269,7 +10269,7 @@ do
         function Lib:IconReport(names)
                 local miss = {}
                 for _, n in ipairs(names) do if not ResolveIcon(n) then miss[#miss + 1] = n end end
-                if #miss > 0 then warn("[Aether] icons not found: " .. table.concat(miss, ", ")) else print("[Aether] all icons found") end
+                if #miss > 0 then warn("[Virtus] icons not found: " .. table.concat(miss, ", ")) else print("[Virtus] all icons found") end
                 return miss
         end
 
@@ -10802,7 +10802,7 @@ end
 do
         local AC = { cache = {}, ignore = {}, cool = 0 }
         Lib.AC = AC
-        for w in ("lol lmao lmfao omg idk ngl tbh smh imo irl brb btw fyi gg ez rn ty thx pls plz rip wtf wth yea yeah nah bruh bro sus noob lowkey highkey yeet fr tho ur roblox aether bruhh ok okay ayy yup nope hehe haha hahaha uwu owo xd lil gonna wanna gotta kinda sorta dunno gimme lemme cuz cus tryna finna boutta ong frfr nvm nm wyd hbu wbu ikr ily jk atm tmr asap afk gl hf wp ggs"):gmatch("%S+") do AC.ignore[w] = true end
+        for w in ("lol lmao lmfao omg idk ngl tbh smh imo irl brb btw fyi gg ez rn ty thx pls plz rip wtf wth yea yeah nah bruh bro sus noob lowkey highkey yeet fr tho ur roblox virtus bruhh ok okay ayy yup nope hehe haha hahaha uwu owo xd lil gonna wanna gotta kinda sorta dunno gimme lemme cuz cus tryna finna boutta ong frfr nvm nm wyd hbu wbu ikr ily jk atm tmr asap afk gl hf wp ggs"):gmatch("%S+") do AC.ignore[w] = true end
         function Lib:AutoCorrectIgnore(word) AC.ignore[tostring(word):lower()] = true end
 
         local function MatchCase(orig, fix)
@@ -11106,7 +11106,7 @@ end
 end
 -- ===================== end patch 4.7 =====================
 
--- ===================== Aether patch 4.8 =====================
+-- ===================== Virtus patch 4.8 =====================
 do
 local P = {}
 Lib.Version = "4.8.0"
@@ -11418,7 +11418,7 @@ end
 end
 -- ===================== end patch 4.8 =====================
 
--- ===================== Aether patch 4.9.1 =====================
+-- ===================== Virtus patch 4.9.1 =====================
 do
 local P = {}
 Lib.Version = "4.9.1"
@@ -11807,7 +11807,7 @@ end
 end
 -- ===================== end patch 4.9.1 =====================
 
--- ===================== Aether patch 5.0 =====================
+-- ===================== Virtus patch 5.0 =====================
 do
 local P = {}
 Lib.Version = "5.0.0"
@@ -12072,7 +12072,7 @@ function Lib:_BuildConfigCard(chat, parent, cfg, order)
             end)
         end)
     end)
-    if not ok then warn("[Aether] config preview: " .. tostring(err)) end
+    if not ok then warn("[Virtus] config preview: " .. tostring(err)) end
 end
 
 function Chat:_ClampItem(item)
@@ -12436,7 +12436,7 @@ function Lib:CreateChat(cfg)
     if chat and not chat._p50 then
         chat._p50 = true
         local ok, err = pcall(function() chat:_InitSidebar() end)
-        if not ok then warn("[Aether] sidebar: " .. tostring(err)) end
+        if not ok then warn("[Virtus] sidebar: " .. tostring(err)) end
     end
     return chat
 end
@@ -12468,7 +12468,7 @@ end
 end
 -- ===================== end patch 5.0 =====================
 
--- ===================== Aether patch 5.1 (group icons) =====================
+-- ===================== Virtus patch 5.1 (group icons) =====================
 do
 local P = {}
 Lib.Version = "5.1.0"
@@ -12733,13 +12733,13 @@ function Chat:_RenderSidebar()
             end
         end
     end)
-    if not ok then warn("[Aether] group icons: " .. tostring(err)) end
+    if not ok then warn("[Virtus] group icons: " .. tostring(err)) end
 end
 
 end
 -- ===================== end patch 5.1 =====================
 
--- ===================== Aether patch 5.2 (discord menu + DM avatars) =====================
+-- ===================== Virtus patch 5.2 (discord menu + DM avatars) =====================
 do
 local P = {}
 Lib.Version = "5.2.0"
@@ -12980,13 +12980,13 @@ function Chat:_RenderSidebar()
             end
         end
     end)
-    if not ok then warn("[Aether] dm avatars: " .. tostring(err)) end
+    if not ok then warn("[Virtus] dm avatars: " .. tostring(err)) end
 end
 
 end
 -- ===================== end patch 5.2 =====================
 
--- ===================== Aether patch 5.3 (code blocks, formatting, emoji, notif settings, join cards) =====================
+-- ===================== Virtus patch 5.3 (code blocks, formatting, emoji, notif settings, join cards) =====================
 do
 local P = {}
 Lib.Version = "5.3.0"
@@ -13324,7 +13324,7 @@ function Chat:AddMessage(msg)
             local card = ParseJoin(meta.txt)
             if card then self:_BuildJoinCard(item, meta, msg, card) else self:_RenderSegments(item, meta) end
         end)
-        if not ok2 then warn("[Aether] message render: " .. tostring(err)) end
+        if not ok2 then warn("[Virtus] message render: " .. tostring(err)) end
     end
     return res
 end
@@ -13347,7 +13347,7 @@ function Chat:ApplySearch(keep)
     end
     local ok, err = pcall(P.ApplySearch, self, keep)
     for m, t in pairs(swapped) do m.txt = t end
-    if not ok then warn("[Aether] search: " .. tostring(err)) end
+    if not ok then warn("[Virtus] search: " .. tostring(err)) end
 end
 
 -- ==================== F) sending: lengths, no auto-correct on code / cards ====================
@@ -13577,7 +13577,7 @@ function Chat:_RenderSidebar()
             end
         end
     end)
-    if not ok then warn("[Aether] muted rows: " .. tostring(err)) end
+    if not ok then warn("[Virtus] muted rows: " .. tostring(err)) end
 end
 
 -- ==================== J) init ====================
@@ -13586,7 +13586,7 @@ function Chat:_InitP53()
     self.Config.MaxLength = 1500
     local function Try(name, fn)
         local ok, err = pcall(fn)
-        if not ok then warn("[Aether] " .. name .. ": " .. tostring(err)) end
+        if not ok then warn("[Virtus] " .. name .. ": " .. tostring(err)) end
     end
     Try("input bar", function() self:_InitBar() end)
     Try("emoji shortcuts", function() self:_InitEmoji() end)
@@ -13616,7 +13616,7 @@ end
 end
 -- ===================== end patch 5.3 =====================
 
--- ===================== Aether patch 5.4 =====================
+-- ===================== Virtus patch 5.4 =====================
 do
 local P = {}
 Lib.Version = "5.4.0"
@@ -13925,15 +13925,15 @@ end
 end
 -- ===================== end patch 5.4 =====================
 
--- ===================== Aether patch 5.5 =====================
+-- ===================== Virtus patch 5.5 =====================
 -- Paste right above the final `return Lib` (after patch 5.4).
 --
 --  1) Per-game chat channels are gone. The chat has Global + DMs + groups.
 --     Lib:CreateChat({ Channels = ... }), ChannelsKey and getgenv().<Name>Channels are ignored.
 --  2) The chat server address is built in. ChatUrl / Url from a script are ignored.
 --  3) Profile cards show which hub the person is using (the Title the script owner gave CreateWindow),
---     e.g. "Using  Aether v1.0.0". Two different hubs that are both called "Aether" are told apart
---     with a short id: the card shows "Aether v1.0.0 (another hub #3fa9)".
+--     e.g. "Using  Virtus v1.0.0". Two different hubs that are both called "Virtus" are told apart
+--     with a short id: the card shows "Virtus v1.0.0 (another hub #3fa9)".
 --
 -- Needs worker.js v2.5.1 (stores hub / hid / hv and returns them from /profile).
 do
@@ -13941,7 +13941,7 @@ local P = {}
 Lib.Version = "5.5.0"
 
 -- the chat server. Not configurable from a script any more.
-local CHAT_URL = "https://aether-chat.j6n7.workers.dev"
+local CHAT_URL = "https://virtus-chat.j6n7.workers.dev"
 Lib.DefaultChatUrl = CHAT_URL
 
 -- ---------- hub identity ----------
@@ -13957,7 +13957,7 @@ local function CleanName(s)
         return Trim(s):sub(1, 24)
 end
 
-Lib.Hub = { Name = "Aether", Id = HubHash("Aether"), Version = "" }
+Lib.Hub = { Name = "Virtus", Id = HubHash("Virtus"), Version = "" }
 
 P.CreateWindow = Lib.CreateWindow
 function Lib:CreateWindow(cfg)
@@ -13966,7 +13966,7 @@ function Lib:CreateWindow(cfg)
         local win = P.CreateWindow(self, cfg)
         self.DefaultChatUrl = CHAT_URL
         local name = CleanName(cfg.Title)
-        if name == "" then name = "Aether" end
+        if name == "" then name = "Virtus" end
         -- the id is what tells two hubs with the same name apart. Set HubId yourself to pin it down,
         -- otherwise it is made from Title + EnvKey + Folder.
         local id = (tostring(cfg.HubId or ""):gsub("[^%w]", "")):sub(1, 12)
@@ -14046,13 +14046,13 @@ function Chat:ShowProfile(u)
                         else val.Text = "Unknown" end
                 end)
         end)
-        if not ok then warn("[Aether] hub row: " .. tostring(err)) end
+        if not ok then warn("[Virtus] hub row: " .. tostring(err)) end
 end
 
 end
 -- ===================== end patch 5.5 =====================
 
--- ===================== Aether patch 5.6 (ratings, presence, slash commands, polls) =====================
+-- ===================== Virtus patch 5.6 (ratings, presence, slash commands, polls) =====================
 do
 local P = {}
 Lib.Version = "5.6.0"
@@ -14400,7 +14400,7 @@ function Chat:AddMessage(msg)
             end
             if meta.isPoll or meta.isRated then self:_RenderReactions(item, meta.rx or msg.reactions or {}) end
         end)
-        if not ok then warn("[Aether] ratings/polls: " .. tostring(err)) end
+        if not ok then warn("[Virtus] ratings/polls: " .. tostring(err)) end
     end
     return res
 end
@@ -14689,7 +14689,7 @@ function Chat:Send(text)
                 if self.Blocked then return end
                 local ok, err = pcall(cmd.run, self, args)
                 if not ok then
-                    warn("[Aether] /" .. name .. ": " .. tostring(err))
+                    warn("[Virtus] /" .. name .. ": " .. tostring(err))
                     self:System("That command failed.")
                 end
                 return
@@ -14955,7 +14955,7 @@ function Chat:_RenderSidebar()
             end
         end
     end)
-    if not ok then warn("[Aether] presence cards: " .. tostring(err)) end
+    if not ok then warn("[Virtus] presence cards: " .. tostring(err)) end
 end
 
 -- ==================== 6) hooks + settings ====================
@@ -14967,7 +14967,7 @@ function Lib:CreateChat(cfg)
         Lib:LoadExtras()
         local function Try(n, fn)
             local ok, e = pcall(fn)
-            if not ok then warn("[Aether] " .. n .. ": " .. tostring(e)) end
+            if not ok then warn("[Virtus] " .. n .. ": " .. tostring(e)) end
         end
         Try("slash commands", function() chat:_InitSlash() end)
         Try("presence", function() chat:_InitPresence() end)
@@ -15005,7 +15005,7 @@ end
 end
 -- ===================== end patch 5.6 =====================
 
--- ===================== Aether patch 5.7 =====================
+-- ===================== Virtus patch 5.7 =====================
 do
 local P = {}
 Lib.Version = "5.7.0"
@@ -15295,7 +15295,7 @@ function Chat:AddMessage(msg)
                         self:_DayDivider(item, msg)
                         if not meta.isCard and not meta.txt:find("```", 1, true) and EmojiOnly(meta.txt) then meta.body.TextSize = 30 end
                 end)
-                if not ok then warn("[Aether] discord style: " .. tostring(err)) end
+                if not ok then warn("[Virtus] discord style: " .. tostring(err)) end
         end
         return res
 end
@@ -15398,7 +15398,7 @@ end
 end
 -- ===================== end patch 5.7 =====================
 
--- ===================== Aether patch 5.8 =====================
+-- ===================== Virtus patch 5.8 =====================
 do
 local P = {}
 Lib.Version = "5.8.0"
@@ -15427,7 +15427,7 @@ function Chat:_RenderSegments(item, meta)
                 table.insert(meta.extras, self:_CodeBlock(bubble, { lang = lang, s = code }, 10))
                 self:_WidenItem(item)
         end)
-        if not ok then warn("[Aether] leading code block: " .. tostring(err)) end
+        if not ok then warn("[Virtus] leading code block: " .. tostring(err)) end
 end
 
 -- ---------- 2) watermark hidden in the main UI's fullscreen ----------
@@ -15444,7 +15444,7 @@ end)
 end
 -- ===================== end patch 5.8 =====================
 
--- ===================== Aether patch 5.9 =====================
+-- ===================== Virtus patch 5.9 =====================
 -- Paste this block right above the final `return Lib` (after patch 5.8).
 --
 --  1) Groups without a custom icon now show a small collage of their members' avatars
@@ -15578,7 +15578,7 @@ function Chat:_RenderSidebar()
             end
         end
     end)
-    if not ok then warn("[Aether] group collage (sidebar): " .. tostring(err)) end
+    if not ok then warn("[Virtus] group collage (sidebar): " .. tostring(err)) end
 end
 
 -- ---------- chevron menu header ----------
@@ -15610,7 +15610,7 @@ function Chat:_PopMenu(spec, anchor)
 end
 
 -- ---------- keybind list: never visible while a fullscreen view is open ----------
-local BIND = "AetherHideKeybinds"
+local BIND = "VirtusHideKeybinds"
 
 local function FullscreenOpen()
     local w, c = Lib.MainWindow, Lib.ChatObj
@@ -15644,7 +15644,7 @@ end
 end
 -- ===================== end patch 5.9 =====================
 
--- ===================== Aether patch 6.0: forward messages =====================
+-- ===================== Virtus patch 6.0: forward messages =====================
 -- Paste this block right above the final `return Lib` (after patch 5.9).
 --
 --  Right-click (PC) or long-press (mobile) a message -> Forward. A Discord-style picker lets you tick up to 5 chats
@@ -16100,7 +16100,7 @@ end
 end
 -- ===================== end patch 6.0 =====================
 
--- ===================== Aether patch 6.1: discord-style forwarded messages =====================
+-- ===================== Virtus patch 6.1: discord-style forwarded messages =====================
 do
 local P = {}
 Lib.Version = "6.1.0"
@@ -16180,7 +16180,7 @@ function Chat:AddMessage(msg)
                 self:_FwdStyle(item, meta, who, where, rest)
                 self:_WidenItem(item)
             end)
-            if not ok then warn("[Aether] forwarded style: " .. tostring(err)) end
+            if not ok then warn("[Virtus] forwarded style: " .. tostring(err)) end
         end
     end
     return res
@@ -16199,13 +16199,13 @@ function Chat:ApplySearch(keep)
     end
     local ok, err = pcall(P.ApplySearch, self, keep)
     for _, m in ipairs(tmp) do m.s1 = nil end
-    if not ok then warn("[Aether] search: " .. tostring(err)) end
+    if not ok then warn("[Virtus] search: " .. tostring(err)) end
 end
 
 end
 -- ===================== end patch 6.1 =====================
 
--- ===================== Aether patch 6.2: discord sidebar, quick switcher, user panel, profile banner =====================
+-- ===================== Virtus patch 6.2: discord sidebar, quick switcher, user panel, profile banner =====================
 do
 local P = {}
 Lib.Version = "6.2.0"
@@ -16593,7 +16593,7 @@ function Chat:_RenderSidebar()
     local sb = self._sb
     if not (sb and sb.list.Parent and sb.card.Visible) then return end
     local ok, err = pcall(function() self:_DiscordRows() end)
-    if not ok then warn("[Aether] sidebar rows: " .. tostring(err)) end
+    if not ok then warn("[Virtus] sidebar rows: " .. tostring(err)) end
     pcall(function() self:_UpdateDiscordNav() end)
     pcall(function() self:_UpdateUserPanel() end)
 end
@@ -16682,7 +16682,7 @@ function Chat:ShowProfile(u)
             end
         end
     end)
-    if not ok then warn("[Aether] profile banner: " .. tostring(err)) end
+    if not ok then warn("[Virtus] profile banner: " .. tostring(err)) end
 end
 
 -- ==================== 5) hooks ====================
@@ -16692,7 +16692,7 @@ function Lib:CreateChat(cfg)
     if chat and not chat._p62 then
         chat._p62 = true
         local ok, err = pcall(function() chat:_InitDiscordSidebar() end)
-        if not ok then warn("[Aether] discord sidebar: " .. tostring(err)) end
+        if not ok then warn("[Virtus] discord sidebar: " .. tostring(err)) end
     end
     return chat
 end
@@ -16707,7 +16707,7 @@ end)
 end
 -- ===================== end patch 6.2 =====================
 
--- ===================== Aether patch 6.3: user settings, profile art =====================
+-- ===================== Virtus patch 6.3: user settings, profile art =====================
 do
 local P = {}
 Lib.Version = "6.3.0"
@@ -16976,7 +16976,7 @@ function Chat:ShowProfile(u)
             end
         end
     end)
-    if not ok then warn("[Aether] profile art: " .. tostring(err)) end
+    if not ok then warn("[Virtus] profile art: " .. tostring(err)) end
 end
 
 -- ==================== 5) the User Settings screen ====================
@@ -17325,7 +17325,7 @@ function Chat:OpenSettings(page)
         titleL.Text = titles[key]
         StyleNav()
         local ok, err = pcall(pages[key])
-        if not ok then warn("[Aether] settings page: " .. tostring(err)) end
+        if not ok then warn("[Virtus] settings page: " .. tostring(err)) end
         task.defer(function() if scroll.Parent then scroll.CanvasPosition = same and y or Vector2.zero end end)
     end
     Show(page or "account")
@@ -17361,7 +17361,7 @@ function Lib:CreateChat(cfg)
         chat._p63 = true
         Lib:LoadArt()
         local ok, err = pcall(function() chat:_InitSettings() end)
-        if not ok then warn("[Aether] user settings: " .. tostring(err)) end
+        if not ok then warn("[Virtus] user settings: " .. tostring(err)) end
     end
     return chat
 end
@@ -17369,7 +17369,7 @@ end
 end
 -- ===================== end patch 6.3 =====================
 
--- ===================== Aether patch 6.4 =====================
+-- ===================== Virtus patch 6.4 =====================
 do
 local P = {}
 Lib.Version = "6.4.0"
@@ -17518,7 +17518,7 @@ function Chat:_RenderSidebar()
             end
         end
     end)
-    if not ok then warn("[Aether] presence thumbnails: " .. tostring(err)) end
+    if not ok then warn("[Virtus] presence thumbnails: " .. tostring(err)) end
 end
 
 -- Join Me cards in chat
@@ -17581,7 +17581,7 @@ function Chat:ShowProfile(u)
             end)
         end
     end)
-    if not ok then warn("[Aether] member since: " .. tostring(err)) end
+    if not ok then warn("[Virtus] member since: " .. tostring(err)) end
 end
 
 -- ==================== 4) User Settings screen (replaces 6.3's) ====================
@@ -17986,7 +17986,7 @@ function Chat:OpenSettings(page)
         titleL.Text = titles[key]
         StyleNav()
         local ok, err = pcall(pages[key])
-        if not ok then warn("[Aether] settings page: " .. tostring(err)) end
+        if not ok then warn("[Virtus] settings page: " .. tostring(err)) end
         task.defer(function() if scroll.Parent then scroll.CanvasPosition = same and y or Vector2.zero end end)
     end
     if page == "appearance" then page = "chat" end
@@ -18073,7 +18073,7 @@ end
 end
 -- ===================== end patch 6.4 =====================
 
--- ===================== Aether patch 6.5 =====================
+-- ===================== Virtus patch 6.5 =====================
 do
 local P = {}
 Lib.Version = "6.5.0"
@@ -18469,7 +18469,7 @@ end
 -- ===================== end patch 6.5 =====================
 
 
--- ===================== Aether patch 6.6 =====================
+-- ===================== Virtus patch 6.6 =====================
 -- Paste this block right above the final `return Lib` (after patch 6.5).
 --
 --  1) Removing a custom menu background now restores the transparency you had before (it used to stay at 40%).
@@ -18679,7 +18679,7 @@ function Chat:ShowProfile(u)
             self:Menu(items, at)
         end)
     end)
-    if not ok then warn("[Aether] mutual friends: " .. tostring(err)) end
+    if not ok then warn("[Virtus] mutual friends: " .. tostring(err)) end
 end
 
 -- ==================== 3) settings live inside the Profile tab ====================
@@ -18726,7 +18726,7 @@ function Lib:_ProfileExtras(tab, window)
     local ab = acc:AddLeftGroupbox("About", { Icon = "info", Collapsible = true })
     local h = Lib.Hub or {}
     ab:AddStat(nil, { Text = "Hub", Default = tostring(h.Name or Lib.Name) .. ((h.Version and h.Version ~= "") and (" v" .. h.Version) or "") })
-    ab:AddStat(nil, { Text = "Aether", Default = "v" .. tostring(Lib.Version) })
+    ab:AddStat(nil, { Text = "Virtus", Default = "v" .. tostring(Lib.Version) })
     ab:AddStat(nil, { Text = "Menu key", Default = KeyName(Lib.ToggleKey) })
     ab:AddStat(nil, { Text = "Search", Default = "Ctrl + F" })
 end
@@ -18959,14 +18959,14 @@ function Lib:BuildSettingsTab(window)
             if d:IsA("TextLabel") and d.Text == "Profile & server" then d.Text = "Profile & settings" end
         end
     end)
-    if not ok then warn("[Aether] profile / settings merge: " .. tostring(err)) end
+    if not ok then warn("[Virtus] profile / settings merge: " .. tostring(err)) end
     return window.ProfileTab or tab
 end
 
 end
 -- ===================== end patch 6.6 =====================
 
--- ===================== Aether patch 6.7 =====================
+-- ===================== Virtus patch 6.7 =====================
 do
 local P = {}
 Lib.Version = "6.7.0"
@@ -19571,7 +19571,7 @@ function Chat:_RenderSidebar()
             end
         end
     end)
-    if not ok then warn("[Aether] sidebar menu: " .. tostring(err)) end
+    if not ok then warn("[Virtus] sidebar menu: " .. tostring(err)) end
 end
 
 -- ==================== 5) your picture: robust + saved to disk ====================
@@ -20272,7 +20272,7 @@ function Lib:CreateChat(cfg)
         Lib:LoadNotifPrefs()
         local function Try(n, fn)
             local ok, e = pcall(fn)
-            if not ok then warn("[Aether] " .. n .. ": " .. tostring(e)) end
+            if not ok then warn("[Virtus] " .. n .. ": " .. tostring(e)) end
         end
         -- auto correct comes back on once (then it's your choice in User Settings > Chat)
         Try("auto correct", function()
@@ -20306,7 +20306,7 @@ end
 end
 -- ===================== end patch 6.7 =====================
 
--- ===================== Aether patch 6.8 =====================
+-- ===================== Virtus patch 6.8 =====================
 -- Paste right above the final `return Lib` (after patch 6.7).
 do
 local P = {}
@@ -20913,7 +20913,7 @@ function Lib:LoadExtraIconSources()
     local list = {}
     if getgenv then
         pcall(function()
-            local g = getgenv().AetherIconSources
+            local g = getgenv().VirtusIconSources
             if type(g) == "table" then for _, u in ipairs(g) do list[#list + 1] = tostring(u) end end
         end)
     end
@@ -21154,7 +21154,7 @@ end
 function Chat:_InitP68()
     local function Try(n, fn)
         local ok, e = pcall(fn)
-        if not ok then warn("[Aether] " .. n .. ": " .. tostring(e)) end
+        if not ok then warn("[Virtus] " .. n .. ": " .. tostring(e)) end
     end
     -- autocorrect is OFF by default: forced off once, then it's your choice
     Try("autocorrect default", function()
@@ -21186,7 +21186,7 @@ end
 end
 -- ===================== end patch 6.8 =====================
 
--- ===================== Aether patch 6.9 =====================
+-- ===================== Virtus patch 6.9 =====================
 -- Paste right above the final `return Lib` (after patch 6.8).
 --
 --  1) The private server check is gone. The client ignores "priv" from the relay everywhere
@@ -21370,7 +21370,7 @@ end
 -- ===================== end patch 6.9 =====================
 
 
--- ===================== Aether patch 7.0 (looks + discord chat v2) =====================
+-- ===================== Virtus patch 7.0 (looks + discord chat v2) =====================
 -- Paste right above the final `return Lib` (after patch 6.9).
 do
 local P = {}
@@ -21607,7 +21607,7 @@ function Chat:AddMessage(msg)
     local meta = item and item ~= last and self.Meta[item]
     if meta and meta.msg == msg and meta.flat and Lib:LoadLook().Rows and Lib.Skin.MsgStyle ~= "Bubbles" then
         local ok, err = pcall(function() self:_P70Style(item, msg, meta) end)
-        if not ok then warn("[Aether] roomy rows: " .. tostring(err)) end
+        if not ok then warn("[Virtus] roomy rows: " .. tostring(err)) end
     end
     return res
 end
@@ -21701,7 +21701,7 @@ function Chat:_RenderSidebar()
     local sb = self._sb
     if not (sb and sb.list.Parent and sb.card.Visible) then return end
     local ok, err = pcall(function() self:_P70Sidebar(sb) end)
-    if not ok then warn("[Aether] sidebar sections: " .. tostring(err)) end
+    if not ok then warn("[Virtus] sidebar sections: " .. tostring(err)) end
 end
 
 -- ---------- 7) chat: placeholder + header text ----------
@@ -21784,7 +21784,7 @@ end
 end
 -- ===================== end patch 7.0 =====================
 
--- ===================== Aether patch 7.1 =====================
+-- ===================== Virtus patch 7.1 =====================
 -- Paste right above the final `return Lib` (after patch 7.0).
 do
 local P = {}
@@ -22225,7 +22225,7 @@ function Chat:_P71Composer()
         if c:IsA("TextButton") and c.Position.X.Scale == 1 and c.Position.X.Offset == -ih * 2 then plus = c end
     end
     if not plus then
-        warn("[Aether] composer: + button not found, composer left unchanged")
+        warn("[Virtus] composer: + button not found, composer left unchanged")
         return
     end
     self._cmp71 = true
@@ -22451,7 +22451,7 @@ function Lib:CreateChat(cfg)
         Lib:LoadLook71()
         local function Try(n, fn)
             local ok, e = pcall(fn)
-            if not ok then warn("[Aether] " .. n .. ": " .. tostring(e)) end
+            if not ok then warn("[Virtus] " .. n .. ": " .. tostring(e)) end
         end
         Try("composer", function() chat:_P71Composer() end)
         Try("members", function() chat:_InitMembers() end)
@@ -22465,7 +22465,7 @@ end
 end
 -- ===================== end patch 7.1 =====================
 
--- ===================== Aether patch 7.2 =====================
+-- ===================== Virtus patch 7.2 =====================
 -- Paste right above the final `return Lib` (after patch 7.1).
 do
 local P = {}
@@ -22697,7 +22697,7 @@ function Chat:_P72Init()
     if self._p72i then return end
     local bar = self._memBar
     if not bar then
-        warn("[Aether] 7.2: member bar missing (is patch 7.1 above this one?)")
+        warn("[Virtus] 7.2: member bar missing (is patch 7.1 above this one?)")
         return
     end
     self._p72i = true
@@ -22828,7 +22828,7 @@ function Lib:CreateChat(cfg)
         Lib:LoadLook72()
         local function Try(n, fn)
             local ok, e = pcall(fn)
-            if not ok then warn("[Aether] " .. n .. ": " .. tostring(e)) end
+            if not ok then warn("[Virtus] " .. n .. ": " .. tostring(e)) end
         end
         Try("people button", function() chat:_P72Init() end)
         Try("dnd button", function() chat:_P72UserBell() end)
@@ -22843,7 +22843,7 @@ end
 end
 -- ===================== end patch 7.2 =====================
 
--- ===================== Aether patch 7.3 =====================
+-- ===================== Virtus patch 7.3 =====================
 -- Paste right above the final `return Lib` (after patch 7.2).
 -- NOTE: this patch also requires the library's very first line to be:
 --   local warn, print = function() end, function() end
@@ -23454,7 +23454,7 @@ end
 end
 -- ===================== end patch 7.3 =====================
 
--- ===================== Aether patch 7.4 =====================
+-- ===================== Virtus patch 7.4 =====================
 -- Paste right above the final `return Lib` (after patch 7.3).
 do
 local P = {}
@@ -23873,7 +23873,7 @@ end
 end
 -- ===================== end patch 7.4 =====================
 
--- ===================== Aether patch 7.5 (sub-tab underline animation) =====================
+-- ===================== Virtus patch 7.5 (sub-tab underline animation) =====================
 -- Paste right above the final `return Lib` (after patch 7.4).
 do
 local P = {}
@@ -23999,7 +23999,7 @@ end
 end
 -- ===================== end patch 7.5 =====================
 
--- ===================== Aether patch 7.6 (floating panels) =====================
+-- ===================== Virtus patch 7.6 (floating panels) =====================
 -- Paste right above the final `return Lib` (after patch 7.5).
 do
 local P = {}
@@ -24104,7 +24104,7 @@ function Lib:MakeDraggable(handle, target, opts)
             panel._inEnd75 = true
             local ok, err = pcall(oe)
             panel._inEnd75 = nil
-            if not ok then warn("[Aether] panel drag end: " .. tostring(err)) end
+            if not ok then warn("[Virtus] panel drag end: " .. tostring(err)) end
         end })
     end
     return P.MakeDraggable(self, handle, target, opts)
@@ -24148,7 +24148,7 @@ end
 end
 -- ===================== end patch 7.6 =====================
 
--- ===================== Aether patch 7.7 (panels open on top, smarter side placement) =====================
+-- ===================== Virtus patch 7.7 (panels open on top, smarter side placement) =====================
 -- Paste right above the final `return Lib` (after patch 7.6).
 do
 local P = {}
@@ -24261,7 +24261,7 @@ end
 end
 -- ===================== end patch 7.7 =====================
 
--- ===================== Aether patch 7.8 (snapped panels ride along with the menu) =====================
+-- ===================== Virtus patch 7.8 (snapped panels ride along with the menu) =====================
 -- Paste right above the final `return Lib` (after patch 7.7).
 do
 local P = {}
@@ -24398,7 +24398,7 @@ end
 end
 -- ===================== end patch 7.8 =====================
 
--- ===================== Aether patch 7.9 (fixed snap sides + fit to screen) =====================
+-- ===================== Virtus patch 7.9 (fixed snap sides + fit to screen) =====================
 -- Paste right above the final `return Lib` (after patch 7.8).
 do
 local P = {}
@@ -24546,7 +24546,7 @@ function Lib:_P79Apply(arg, animate)
     local ok, res = pcall(self._P79Run, self, arg, animate)
     self._busy79 = false
     if not ok then
-        warn("[Aether] panel fit: " .. tostring(res))
+        warn("[Virtus] panel fit: " .. tostring(res))
         return false
     end
     return res
