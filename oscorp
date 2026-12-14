@@ -7096,7 +7096,7 @@ function Intro.play(o)
 			backdrop, emBack = p, e
 		end
 	end
-	local is3d = ok3d and word3d ~= nil and backdrop ~= nil
+	local is3d = false -- forced 2D so INTRO_CREDIT text is used instead of the baked "Entity" mesh
 	local lights = {}
 	local fallback
 
